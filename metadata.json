@@ -1,0 +1,6 @@
+{
+  "name": "Black-Scholes Demo",
+  "description": "Professional finance app for calculating Black-Scholes call option prices and viewing 3D surface plots of option Greeks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
