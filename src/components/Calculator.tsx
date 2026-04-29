@@ -30,7 +30,7 @@ export default function Calculator({ isMobile }: { isMobile?: boolean }) {
   }, [S, K, t, rate, vol]);
 
   return (
-    <div className={`flex flex-1 w-full h-full ${isMobile ? 'flex-col overflow-y-auto pb-16' : 'flex-col md:flex-row overflow-hidden'}`}>
+    <div className={`flex flex-1 w-full h-full ${isMobile ? 'flex-col overflow-y-auto pb-4' : 'flex-col md:flex-row overflow-hidden'}`}>
       {/* INPUTS PANEL */}
       <aside className={`shrink-0 bg-white border-slate-200 p-6 flex flex-col gap-6 ${isMobile ? 'border-b w-full' : 'w-full md:w-[320px] border-r overflow-y-auto'}`}>
         <div>

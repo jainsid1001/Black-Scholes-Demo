@@ -26,7 +26,7 @@ export default function GreeksViewer({ isMobile }: { isMobile?: boolean }) {
   }, [selectedGreek, strikePrice]);
 
   return (
-    <div className={`flex flex-col flex-1 w-full h-full p-4 lg:p-6 gap-4 lg:gap-6 bg-slate-50/50 ${isMobile ? 'overflow-y-auto pb-20' : 'overflow-hidden'}`}>
+    <div className={`flex flex-col flex-1 w-full h-full p-4 lg:p-6 gap-4 lg:gap-6 bg-slate-50/50 ${isMobile ? 'overflow-y-auto pb-4' : 'overflow-hidden'}`}>
       {/* Top Control Bar */}
       <div className={`bg-white border border-slate-200 rounded-xl shadow-sm flex flex-col items-start gap-4 shrink-0 ${isMobile ? 'p-4' : 'lg:flex-row lg:items-center p-5 justify-between'}`}>
         <div>
