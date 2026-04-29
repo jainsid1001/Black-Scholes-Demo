@@ -4,11 +4,11 @@ import { generateSurfaceData } from '../lib/blackScholes';
 import { ChevronDown } from 'lucide-react';
 
 const GREEK_OPTIONS = [
-  { id: 'price', label: 'Call Price' },
-  { id: 'delta', label: 'Delta (\u0394)' },
-  { id: 'gamma', label: 'Gamma (\u0393)' },
-  { id: 'theta', label: 'Theta (\u0398)' },
-  { id: 'vega',  label: 'Vega (\u03BD)' },
+  { id: 'price', label: 'Call Price', description: "Call Price represents the theoretical value of the option based on the Black-Scholes model. It reflects the expected payoff discounted to present value, factoring in variables like underlying price, strike price, time to expiration, volatility, and the risk-free interest rate." },
+  { id: 'delta', label: 'Delta (\u0394)', description: "Delta (\u0394) measures the rate of change of the option's theoretical value with respect to changes in the underlying asset's price. A Delta of 0.50 means the option's price will move approximately $0.50 for every $1.00 move in the underlying stock. Call options have a positive Delta between 0 and 1." },
+  { id: 'gamma', label: 'Gamma (\u0393)', description: "Gamma (\u0393) measures the rate of change in an option's Delta per $1.00 move in the underlying stock. It represents the curvature or convexity of the option's value. Gamma is highest for at-the-money options and decreases as the option moves deeply in or out of the money." },
+  { id: 'theta', label: 'Theta (\u0398)', description: "Theta (\u0398) represents the rate of decline in the value of an option due to the passage of time, known as time decay. It is typically expressed as a negative number per day since options lose value as expiration approaches, assuming all other variables remain constant." },
+  { id: 'vega',  label: 'Vega (\u03BD)', description: "Vega (\u03BD) measures an option's sensitivity to changes in the implied volatility of the underlying asset. It represents the amount the option's price will change for a 1% change in implied volatility. Higher volatility increases the likelihood of the option expiring in the money, thus increasing its value." },
 ] as const;
 
 type GreekType = typeof GREEK_OPTIONS[number]['id'];
@@ -24,6 +24,8 @@ export default function GreeksViewer({ isMobile }: { isMobile?: boolean }) {
   const surfaceData = useMemo(() => {
     return generateSurfaceData(selectedGreek, strikePrice, fixedR, fixedV, 50, 50);
   }, [selectedGreek, strikePrice]);
+
+  const selectedOption = GREEK_OPTIONS.find(o => o.id === selectedGreek)!;
 
   return (
     <div className={`flex flex-col flex-1 w-full h-full p-4 lg:p-6 gap-4 lg:gap-6 bg-slate-50/50 ${isMobile ? 'overflow-y-auto pb-4' : 'overflow-hidden'}`}>
@@ -68,9 +70,23 @@ export default function GreeksViewer({ isMobile }: { isMobile?: boolean }) {
         </div>
       </div>
 
-      {/* 3D PLOT AREA */}
-      <div className="relative flex-1 bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col items-center justify-center p-2 min-h-[400px]">
-        <div className="w-full h-full relative" style={{ minHeight: '400px' }}>
+      <div className={`flex flex-1 gap-4 lg:gap-6 ${isMobile ? 'flex-col' : 'flex-row min-h-0'}`}>
+        {/* Description Panel */}
+        <div className={`bg-white border border-slate-200 rounded-xl shadow-sm p-6 flex flex-col gap-4 ${isMobile ? 'w-full shrink-0' : 'w-1/3 shrink-0 overflow-y-auto'}`}>
+          <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center font-serif text-xl font-bold">
+            {selectedOption.label.match(/\((.*?)\)/)?.[1] || selectedOption.label[0]}
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-800 mb-2">{selectedOption.label}</h2>
+            <p className="text-slate-600 leading-relaxed text-sm">
+              {selectedOption.description}
+            </p>
+          </div>
+        </div>
+
+        {/* 3D PLOT AREA */}
+        <div className="relative flex-1 bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col items-center justify-center p-2 min-h-[400px]">
+          <div className="w-full h-full relative" style={{ minHeight: '400px' }}>
           <Plot
             data={[
               {
@@ -107,6 +123,7 @@ export default function GreeksViewer({ isMobile }: { isMobile?: boolean }) {
             config={{ displayModeBar: false, responsive: true }}
           />
         </div>
+      </div>
       </div>
     </div>
   );
