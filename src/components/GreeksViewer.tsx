@@ -4,11 +4,36 @@ import { generateSurfaceData } from '../lib/blackScholes';
 import { ChevronDown } from 'lucide-react';
 
 const GREEK_OPTIONS = [
-  { id: 'price', label: 'Call Price', description: "Call Price represents the theoretical value of the option based on the Black-Scholes model. It reflects the expected payoff discounted to present value, factoring in variables like underlying price, strike price, time to expiration, volatility, and the risk-free interest rate." },
-  { id: 'delta', label: 'Delta (\u0394)', description: "Delta (\u0394) measures the rate of change of the option's theoretical value with respect to changes in the underlying asset's price. A Delta of 0.50 means the option's price will move approximately $0.50 for every $1.00 move in the underlying stock. Call options have a positive Delta between 0 and 1." },
-  { id: 'gamma', label: 'Gamma (\u0393)', description: "Gamma (\u0393) measures the rate of change in an option's Delta per $1.00 move in the underlying stock. It represents the curvature or convexity of the option's value. Gamma is highest for at-the-money options and decreases as the option moves deeply in or out of the money." },
-  { id: 'theta', label: 'Theta (\u0398)', description: "Theta (\u0398) represents the rate of decline in the value of an option due to the passage of time, known as time decay. It is typically expressed as a negative number per day since options lose value as expiration approaches, assuming all other variables remain constant." },
-  { id: 'vega',  label: 'Vega (\u03BD)', description: "Vega (\u03BD) measures an option's sensitivity to changes in the implied volatility of the underlying asset. It represents the amount the option's price will change for a 1% change in implied volatility. Higher volatility increases the likelihood of the option expiring in the money, thus increasing its value." },
+  { 
+    id: 'price', 
+    label: 'Call Price', 
+    description: "Call Price represents the theoretical value of the option based on the Black-Scholes model. It reflects the expected payoff discounted to present value, factoring in variables like underlying price, strike price, time to expiration, volatility, and the risk-free interest rate.",
+    application: "Trading Strategy: Traders compare the theoretical Call Price against the actual market price to identify mispriced options. Buying undervalued options and selling overvalued ones can generate profit. It is not generally used for hedging, but rather as the baseline for assessing fair value."
+  },
+  { 
+    id: 'delta', 
+    label: 'Delta (\u0394)', 
+    description: "Delta (\u0394) measures the rate of change of the option's theoretical value with respect to changes in the underlying asset's price. A Delta of 0.50 means the option's price will move approximately $0.50 for every $1.00 move in the underlying stock. Call options have a positive Delta between 0 and 1.",
+    application: "Hedging & Profit: Delta is actively used to hedge directional risk. By shorting shares of the underlying stock equal to the option's Delta, a trader creates a 'Delta-neutral' portfolio. This protects against small price movements, allowing the trader to isolate and profit from other factors, like volatility or time decay."
+  },
+  { 
+    id: 'gamma', 
+    label: 'Gamma (\u0393)', 
+    description: "Gamma (\u0393) measures the rate of change in an option's Delta per $1.00 move in the underlying stock. It represents the curvature or convexity of the option's value. Gamma is highest for at-the-money options and decreases as the option moves deeply in or out of the money.",
+    application: "Hedging & Profit: Gamma risk (the risk that Delta changes rapidly) is hedged by trading other options rather than underlying shares. A 'Gamma-positive' portfolio benefits from large price swings in either direction, allowing traders to profit from volatile markets regardless of the trend direction."
+  },
+  { 
+    id: 'theta', 
+    label: 'Theta (\u0398)', 
+    description: "Theta (\u0398) represents the rate of decline in the value of an option due to the passage of time, known as time decay. It is typically expressed as a negative number per day since options lose value as expiration approaches, assuming all other variables remain constant.",
+    application: "Hedging & Profit: Options sellers (writers) use Theta to their advantage, profiting as the option loses value over time. Traders seeking to profit from Theta decay write options (like covered calls or iron condors) and collect the premium, hoping the option expires worthless or loses significant value."
+  },
+  { 
+    id: 'vega',  
+    label: 'Vega (\u03BD)', 
+    description: "Vega (\u03BD) measures an option's sensitivity to changes in the implied volatility of the underlying asset. It represents the amount the option's price will change for a 1% change in implied volatility. Higher volatility increases the likelihood of the option expiring in the money, thus increasing its value.",
+    application: "Hedging & Profit: Vega is used to profit from expected changes in market volatility. If a trader expects a major event (like earnings) to increase volatility, they might buy options (Vega positive). To hedge against a drop in volatility, traders can sell options to create a Vega-neutral or negative portfolio."
+  },
 ] as const;
 
 type GreekType = typeof GREEK_OPTIONS[number]['id'];
@@ -78,9 +103,15 @@ export default function GreeksViewer({ isMobile }: { isMobile?: boolean }) {
           </div>
           <div>
             <h2 className="text-xl font-bold text-slate-800 mb-2">{selectedOption.label}</h2>
-            <p className="text-slate-600 leading-relaxed text-sm">
+            <p className="text-slate-600 leading-relaxed text-sm mb-4">
               {selectedOption.description}
             </p>
+            <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Application</h3>
+              <p className="text-slate-700 text-sm leading-relaxed">
+                {selectedOption.application}
+              </p>
+            </div>
           </div>
         </div>
 
