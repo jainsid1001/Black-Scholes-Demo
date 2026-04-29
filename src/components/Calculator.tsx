@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { calculateBlackScholesCall, type Greeks, calculateD1, calculateD2, normalCdf } from '../lib/blackScholes';
 import { BookOpen, Info } from 'lucide-react';
 
-export default function Calculator() {
+export default function Calculator({ isMobile }: { isMobile?: boolean }) {
   const [S, setS] = useState<number>(210);
   const [K, setK] = useState<number>(200);
   const [t, setT] = useState<number>(0.5); // Years
@@ -30,9 +30,9 @@ export default function Calculator() {
   }, [S, K, t, rate, vol]);
 
   return (
-    <div className="flex flex-col md:flex-row flex-1 w-full h-full overflow-hidden">
+    <div className={`flex flex-1 w-full h-full ${isMobile ? 'flex-col overflow-y-auto pb-16' : 'flex-col md:flex-row overflow-hidden'}`}>
       {/* INPUTS PANEL */}
-      <aside className="w-full md:w-[320px] shrink-0 bg-white border-r border-slate-200 p-6 flex flex-col gap-6 overflow-y-auto">
+      <aside className={`shrink-0 bg-white border-slate-200 p-6 flex flex-col gap-6 ${isMobile ? 'border-b w-full' : 'w-full md:w-[320px] border-r overflow-y-auto'}`}>
         <div>
           <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">Pricing Parameters</h2>
           <div className="space-y-4">

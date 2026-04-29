@@ -13,7 +13,7 @@ const GREEK_OPTIONS = [
 
 type GreekType = typeof GREEK_OPTIONS[number]['id'];
 
-export default function GreeksViewer() {
+export default function GreeksViewer({ isMobile }: { isMobile?: boolean }) {
   const [selectedGreek, setSelectedGreek] = useState<GreekType>('delta');
   const [strikePrice, setStrikePrice] = useState<number>(200);
   
@@ -26,11 +26,11 @@ export default function GreeksViewer() {
   }, [selectedGreek, strikePrice]);
 
   return (
-    <div className="flex flex-col flex-1 w-full h-full overflow-hidden p-6 gap-6 bg-slate-50/50">
+    <div className={`flex flex-col flex-1 w-full h-full p-4 lg:p-6 gap-4 lg:gap-6 bg-slate-50/50 ${isMobile ? 'overflow-y-auto pb-20' : 'overflow-hidden'}`}>
       {/* Top Control Bar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0">
+      <div className={`bg-white border border-slate-200 rounded-xl shadow-sm flex flex-col items-start gap-4 shrink-0 ${isMobile ? 'p-4' : 'lg:flex-row lg:items-center p-5 justify-between'}`}>
         <div>
-          <h1 className="text-xl font-bold text-slate-800 tracking-tight">Volatility Surface Analysis</h1>
+          <h1 className={`${isMobile ? 'text-lg' : 'text-xl'} font-bold text-slate-800 tracking-tight`}>Volatility Surface</h1>
           <p className="text-slate-500 text-sm mt-1">Interactive 3D plot evaluating option Greeks over underlying price and time.</p>
         </div>
 
