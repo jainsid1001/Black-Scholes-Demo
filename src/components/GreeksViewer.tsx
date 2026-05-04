@@ -37,20 +37,29 @@ const GREEK_OPTIONS = [
 ] as const;
 
 type GreekType = typeof GREEK_OPTIONS[number]['id'];
+type ViewMode = GreekType | 'all';
 
 export default function GreeksViewer({ isMobile }: { isMobile?: boolean }) {
-  const [selectedGreek, setSelectedGreek] = useState<GreekType>('delta');
+  const [viewMode, setViewMode] = useState<ViewMode>('delta');
   const [strikePrice, setStrikePrice] = useState<number>(200);
   
   // Fixed parameters (could be made dynamic later)
   const fixedR = 0.05; // 5%
   const fixedV = 0.20; // 20%
   
-  const surfaceData = useMemo(() => {
-    return generateSurfaceData(selectedGreek, strikePrice, fixedR, fixedV, 50, 50);
-  }, [selectedGreek, strikePrice]);
+  const surfaceDataMap = useMemo(() => {
+    if (viewMode === 'all') {
+      return GREEK_OPTIONS.reduce((acc, opt) => {
+        acc[opt.id] = generateSurfaceData(opt.id, strikePrice, fixedR, fixedV, 25, 25);
+        return acc;
+      }, {} as Record<GreekType, any>);
+    }
+    return {
+      [viewMode]: generateSurfaceData(viewMode as GreekType, strikePrice, fixedR, fixedV, 50, 50)
+    };
+  }, [viewMode, strikePrice]);
 
-  const selectedOption = GREEK_OPTIONS.find(o => o.id === selectedGreek)!;
+  const selectedOption = viewMode !== 'all' ? GREEK_OPTIONS.find(o => o.id === viewMode) : null;
 
   return (
     <div className={`flex flex-col flex-1 w-full h-full p-4 lg:p-6 gap-4 lg:gap-6 bg-slate-50/50 ${isMobile ? 'overflow-y-auto pb-4' : 'overflow-hidden'}`}>
@@ -66,10 +75,11 @@ export default function GreeksViewer({ isMobile }: { isMobile?: boolean }) {
             <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-1">Greek Selected</label>
             <div className="relative">
               <select
-                value={selectedGreek}
-                onChange={(e) => setSelectedGreek(e.target.value as GreekType)}
+                value={viewMode}
+                onChange={(e) => setViewMode(e.target.value as ViewMode)}
                 className="w-full sm:w-48 appearance-none bg-slate-50 text-slate-800 border border-slate-200 rounded-lg pl-4 pr-10 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all cursor-pointer shadow-sm"
               >
+                <option value="all">Compare All</option>
                 {GREEK_OPTIONS.map(opt => (
                   <option key={opt.id} value={opt.id}>{opt.label}</option>
                 ))}
@@ -95,66 +105,115 @@ export default function GreeksViewer({ isMobile }: { isMobile?: boolean }) {
         </div>
       </div>
 
-      <div className={`flex flex-1 gap-4 lg:gap-6 ${isMobile ? 'flex-col' : 'flex-row min-h-0'}`}>
-        {/* Description Panel */}
-        <div className={`bg-white border border-slate-200 rounded-xl shadow-sm p-6 flex flex-col gap-4 ${isMobile ? 'w-full shrink-0' : 'w-1/3 shrink-0 overflow-y-auto'}`}>
-          <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center font-serif text-xl font-bold">
-            {selectedOption.label.match(/\((.*?)\)/)?.[1] || selectedOption.label[0]}
+      <div className={`flex flex-1 gap-4 lg:gap-6 ${isMobile ? 'flex-col' : 'flex-row min-h-0 overflow-y-auto'}`}>
+        {viewMode === 'all' ? (
+          <div className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 w-full">
+             {GREEK_OPTIONS.map(opt => (
+               <div key={opt.id} className="relative bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col p-4 lg:p-6 min-h-[300px]">
+                 <h3 className="font-bold text-slate-800 text-sm mb-2 text-center border-b border-slate-100 pb-2">{opt.label}</h3>
+                 <div className="flex-1 w-full relative pt-2">
+                   <Plot
+                     data={[
+                       {
+                         z: surfaceDataMap[opt.id].z,
+                         x: surfaceDataMap[opt.id].x,
+                         y: surfaceDataMap[opt.id].y,
+                         type: 'surface',
+                         colorscale: 'Blues',
+                         hovertemplate: 
+                           '<b>Stock:</b> $%{x:.2f}<br>' +
+                           '<b>Expiry:</b> %{y:.2f} yrs<br>' +
+                           '<b>Value:</b> %{z:.5f}<extra></extra>',
+                         contours: {
+                           z: { show: true, usecolormap: true, highlightcolor: "#3B82F6", project: { z: true } }
+                         }
+                       } as any
+                     ]}
+                     layout={{
+                       autosize: true,
+                       margin: { l: 0, r: 0, b: 0, t: 0 },
+                       scene: {
+                         xaxis: { title: { text: '' }, gridcolor: '#E2E8F0', zerolinecolor: '#E2E8F0' },
+                         yaxis: { title: { text: '' }, gridcolor: '#E2E8F0', zerolinecolor: '#E2E8F0' },
+                         zaxis: { title: { text: '' }, gridcolor: '#E2E8F0', zerolinecolor: '#E2E8F0' },
+                         camera: {
+                           eye: { x: 1.5, y: 1.5, z: 1.2 }
+                         }
+                       },
+                       paper_bgcolor: 'transparent',
+                       plot_bgcolor: 'transparent',
+                     } as any}
+                     useResizeHandler={true}
+                     style={{ width: '100%', height: '100%' }}
+                     config={{ displayModeBar: false, responsive: true }}
+                   />
+                 </div>
+               </div>
+             ))}
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-slate-800 mb-2">{selectedOption.label}</h2>
-            <p className="text-slate-600 leading-relaxed text-sm mb-4">
-              {selectedOption.description}
-            </p>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Application</h3>
-              <p className="text-slate-700 text-sm leading-relaxed">
-                {selectedOption.application}
-              </p>
+        ) : (
+          <>
+            {/* Description Panel */}
+            <div className={`bg-white border border-slate-200 rounded-xl shadow-sm p-6 flex flex-col gap-4 ${isMobile ? 'w-full shrink-0' : 'w-1/3 shrink-0 overflow-y-auto'}`}>
+              <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center font-serif text-xl font-bold">
+                {selectedOption?.label.match(/\((.*?)\)/)?.[1] || selectedOption?.label[0]}
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-slate-800 mb-2">{selectedOption?.label}</h2>
+                <p className="text-slate-600 leading-relaxed text-sm mb-4">
+                  {selectedOption?.description}
+                </p>
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Application</h3>
+                  <p className="text-slate-700 text-sm leading-relaxed">
+                    {selectedOption?.application}
+                  </p>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
 
-        {/* 3D PLOT AREA */}
-        <div className="relative flex-1 bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col items-center justify-center p-2 min-h-[400px]">
-          <div className="w-full h-full relative" style={{ minHeight: '400px' }}>
-          <Plot
-            data={[
-              {
-                z: surfaceData.z,
-                x: surfaceData.x,
-                y: surfaceData.y,
-                type: 'surface',
-                colorscale: 'Blues',
-                hovertemplate: 
-                  '<b>Stock:</b> $%{x:.2f}<br>' +
-                  '<b>Expiry:</b> %{y:.2f} yrs<br>' +
-                  '<b>Value:</b> %{z:.5f}<extra></extra>',
-                contours: {
-                  z: { show: true, usecolormap: true, highlightcolor: "#3B82F6", project: { z: true } }
-                }
-              } as any
-            ]}
-            layout={{
-              autosize: true,
-              margin: { l: 20, r: 20, b: 30, t: 30 },
-              scene: {
-                xaxis: { title: { text: 'Underlying Price ($)' }, gridcolor: '#E2E8F0', zerolinecolor: '#E2E8F0' },
-                yaxis: { title: { text: 'Expiration (Years)' }, gridcolor: '#E2E8F0', zerolinecolor: '#E2E8F0' },
-                zaxis: { title: { text: GREEK_OPTIONS.find(o => o.id === selectedGreek)?.label }, gridcolor: '#E2E8F0', zerolinecolor: '#E2E8F0' },
-                camera: {
-                  eye: { x: 1.5, y: 1.5, z: 1.2 }
-                }
-              },
-              paper_bgcolor: 'transparent',
-              plot_bgcolor: 'transparent',
-            } as any}
-            useResizeHandler={true}
-            style={{ width: '100%', height: '100%' }}
-            config={{ displayModeBar: false, responsive: true }}
-          />
-        </div>
-      </div>
+            {/* 3D PLOT AREA */}
+            <div className="relative flex-1 bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col items-center justify-center p-2 min-h-[400px]">
+              <div className="w-full h-full relative" style={{ minHeight: '400px' }}>
+                <Plot
+                  data={[
+                    {
+                      z: surfaceDataMap[viewMode as GreekType].z,
+                      x: surfaceDataMap[viewMode as GreekType].x,
+                      y: surfaceDataMap[viewMode as GreekType].y,
+                      type: 'surface',
+                      colorscale: 'Blues',
+                      hovertemplate: 
+                        '<b>Stock:</b> $%{x:.2f}<br>' +
+                        '<b>Expiry:</b> %{y:.2f} yrs<br>' +
+                        '<b>Value:</b> %{z:.5f}<extra></extra>',
+                      contours: {
+                        z: { show: true, usecolormap: true, highlightcolor: "#3B82F6", project: { z: true } }
+                      }
+                    } as any
+                  ]}
+                  layout={{
+                    autosize: true,
+                    margin: { l: 20, r: 20, b: 30, t: 30 },
+                    scene: {
+                      xaxis: { title: { text: 'Underlying Price ($)' }, gridcolor: '#E2E8F0', zerolinecolor: '#E2E8F0' },
+                      yaxis: { title: { text: 'Expiration (Years)' }, gridcolor: '#E2E8F0', zerolinecolor: '#E2E8F0' },
+                      zaxis: { title: { text: selectedOption?.label }, gridcolor: '#E2E8F0', zerolinecolor: '#E2E8F0' },
+                      camera: {
+                        eye: { x: 1.5, y: 1.5, z: 1.2 }
+                      }
+                    },
+                    paper_bgcolor: 'transparent',
+                    plot_bgcolor: 'transparent',
+                  } as any}
+                  useResizeHandler={true}
+                  style={{ width: '100%', height: '100%' }}
+                  config={{ displayModeBar: false, responsive: true }}
+                />
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
